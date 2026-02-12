@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <title>Binary Calculator</title>
+
+    <!-- Load ONLY the min version -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.6.4/math.min.js"></script>
+
+    <style>
+        table {
+            border: 1px solid black;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        input[type="button"],
+        input[type="submit"] {
+            width: 100%;
+            padding: 20px 40px;
+            background-color: green;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+        }
+
+        input[type="text"],
+        select {
+            padding: 20px 30px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 5px;
+            border: 2px solid black;
+        }
+    </style>
+</head>
+
+<body>
+
+<form action="/" method="post">
+    <table id="calcu">
+
+        <tr>
+            <td colspan="2">
+                <input type="text"
+                       id="operand1"
+                       name="operand1"
+                       th:value="${operand1}"
+                       onfocus="focusFun(false)"
+                       readonly>
+            </td>
+
+            <td>
+                <select id="operator" name="operator">
+                    <option value="+">+</option>
+                    <option value="*">*</option>
+                    <option value="|">|</option>
+                    <option value="&">&</option>
+                    <option value="" hidden selected></option>
+                </select>
+            </td>
+
+            <td colspan="2">
+                <input type="text"
+                       id="operand2"
+                       name="operand2"
+                       onfocus="focusFun(true)"
+                       readonly>
+            </td>
+        </tr>
+
+        <tr>
+            <td><input type="button" value="0" onclick="dis('0')"></td>
+            <td><input type="button" value="1" onclick="dis('1')"></td>
+            <td><input type="button" hidden></td>
+            <td><input type="button" value="C" onclick="clr()"></td>
+            <td><input type="button" value="CE" onclick="clrOne()"></td>
+        </tr>
+
+        <tr>
+            <td><input type="button" value="+" onclick="oper('+')"></td>
+            <td><input type="button" value="*" onclick="oper('*')"></td>
+        </tr>
+
+        <tr>
+            <td><input type="button" value="|" onclick="oper('|')"></td>
+            <td><input type="button" value="&" onclick="oper('&')"></td>
+            <td><input type="button" hidden></td>
+            <td><input type="submit" value="="></td>
+        </tr>
+
+    </table>
+</form>
+
+
+<!-- Thymeleaf-safe JS injection -->
+<script th:inline="javascript">
+    var x = /*[[${operand1Focused}]]*/ false;
+</script>
+
+
+<script>
+
+    function focusFun(val){
+        x = val;
+    }
+
+    function dis(val) {
+        if(x){
+            document.getElementById("operand2").value += val;
+        } else {
+            document.getElementById("operand1").value += val;
+        }
+    }
+
+    function oper(val){
+        document.getElementById("operator").value = val;
+        x = true;
+    }
+
+    function clr(){
+        if(x){
+            if(document.getElementById("operand2").value === ""){
+                x = false;
+
+                if(document.getElementById("operator").value === ""){
+                    document.getElementById("operand1").value = "";
+                } else {
+                    document.getElementById("operator").value = "";
+                }
+
+            } else {
+                document.getElementById("operand2").value = "";
+            }
+
+        } else {
+            document.getElementById("operand1").value = "";
+        }
+    }
+
+    function clrOne(){
+        if(x){
+            let str = document.getElementById("operand2").value;
+            document.getElementById("operand2").value = str.slice(0,-1);
+        } else {
+            let str = document.getElementById("operand1").value;
+            document.getElementById("operand1").value = str.slice(0,-1);
+        }
+    }
+
+</script>
+
+</body>
+</html>
